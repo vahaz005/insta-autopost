@@ -11,6 +11,10 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
+          case "$IG_TOKEN" in
+            IG*) ;;
+            *) echo "Only Instagram Login tokens are refreshed here. Nothing to do."; exit 0;;
+          esac
           NEW=$(curl -sS -G "https://graph.instagram.com/refresh_access_token" --data-urlencode "grant_type=ig_refresh_token" --data-urlencode "access_token=$IG_TOKEN" | python3 -c "import sys,json; print(json.load(sys.stdin).get('access_token',''))")
           if [ -z "$NEW" ]; then echo "Refresh failed. Generate a new token in the Meta dashboard."; exit 1; fi
           echo "::add-mask::$NEW"

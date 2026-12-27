@@ -5,9 +5,11 @@ Needs: IG_TOKEN (secret), MEDIA_BASE_URL (public address where /reels is served)
 import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
-API = os.environ.get("IG_API", "https://graph.instagram.com/v26.0")
 BASE = os.environ.get("MEDIA_BASE_URL", "").rstrip("/")
-TOKEN = os.environ.get("IG_TOKEN", "")
+TOKEN = os.environ.get("IG_TOKEN", "").strip()
+# Tokens from Instagram Login start with IG. Tokens from Facebook or Unified Login start with EA and use Facebook's address.
+VIA_FACEBOOK = TOKEN.startswith("EA")
+API = os.environ.get("IG_API") or f"https://graph.{'facebook' if VIA_FACEBOOK else 'instagram'}.com/v26.0"
 POLL = float(os.environ.get("POLL_SECONDS", "30"))
 ROOT = Path(__file__).parent
 
@@ -34,6 +36,27 @@ def problems(item):
     elif f.stat().st_size > 95e6: out.append("video over 95 MB (GitHub's limit is 100)")
     return out
 
+def quiet(method, path, **params):
+    """Like call(), but gives {} when the token is not allowed to ask."""
+    try: return call(method, path, **params)
+    except SystemExit: return {}
+
+def account():
+    """The Instagram account this token can post to, whichever login made the token."""
+    global TOKEN
+    if not VIA_FACEBOOK: return call("GET", "me", fields="user_id,username")
+    if os.environ.get("IG_USER_ID"):
+        me = call("GET", os.environ["IG_USER_ID"].strip(), fields="id,username")
+        return {"user_id": me["id"], "username": me["username"]}
+    ig = "instagram_business_account{id,username}"
+    found = quiet("GET", "me", fields=ig).get("instagram_business_account")      # a Page token
+    pages = [] if found else quiet("GET", "me/accounts", fields=f"name,access_token,{ig}").get("data", [])   # a user token
+    linked = [p for p in pages if p.get("instagram_business_account")]
+    if len(linked) > 1: sys.exit("This token reaches several Instagram accounts. Save the right one's ID as the secret IG_USER_ID.")
+    if linked: found, TOKEN = linked[0]["instagram_business_account"], linked[0].get("access_token", TOKEN)
+    if not found: sys.exit("No Instagram account found for this token. Link the Instagram account to the Facebook Page, then make the token again.")
+    return {"user_id": found["id"], "username": found["username"]}
+
 def first_comment(media_id, text):
     """The reel is already live and logged here, so a refused comment must never fail the run."""
     if not text: return
@@ -56,6 +79,8 @@ def main():
     print(f"{len(done)} posted, {len(todo)} waiting")
     if "--check" in sys.argv:
         for i in todo: print(" next:" if i is todo[0] else "      ", i["id"])
+        if TOKEN: print(f"The token works and posts to @{account()['username']}")
+        else: print("IG_TOKEN is not set yet.")
         sys.exit("\n".join(f"{k}: {', '.join(v)}" for k, v in bad.items()) or 0)
     if not todo: return print("Queue is empty. Add reels to queue.json.")
     item = todo[0]
@@ -69,7 +94,7 @@ def main():
     except urllib.error.URLError as e:
         sys.exit(f"Instagram would not be able to reach {url}: {e}")
 
-    me = call("GET", "me", fields="user_id,username")
+    me = account()
     # If a run published but failed to save its log, do not publish the same reel twice.
     recent = call("GET", f"{me['user_id']}/media", fields="id,caption", limit=25).get("data", [])
     match = next((m for m in recent if (m.get("caption") or "").strip() == item["caption"].strip()), None)

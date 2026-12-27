@@ -7,9 +7,15 @@ Posts the next reel in `queue.json` to Instagram every day at about 7:17 PM Indi
 1. **Instagram:** switch to a professional account (Creator or Business). Settings > Account type and tools.
 2. **GitHub:** create a **public** repository named `insta-autopost` and push this folder to it. Public matters, because Instagram downloads each video from a public link. Anyone who finds the repo can see reels that are not posted yet.
 3. **Host the videos:** in the repo, Settings > Pages > Deploy from a branch > `main` > `/ (root)`.
-4. **Instagram token:** at developers.facebook.com create an app and add Instagram. Open Instagram > API setup with Instagram business login, add your account, and press Generate token. The app needs `instagram_business_basic`, `instagram_business_content_publish` and `instagram_business_manage_comments` (for the first comment).
+4. **Instagram token (Facebook Login, needs a Facebook Page):**
+   - Create a Facebook Page and link your Instagram account to it.
+   - At developers.facebook.com, create an app with the use case "Manage messaging and content on Instagram" and open API setup with Facebook login.
+   - Open the Graph API Explorer, pick your app and "User Token", and add `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`, `pages_show_list`, `pages_read_engagement` and `business_management`. Press Generate Access Token and select your Page and Instagram account.
+   - Paste the token in the Access Token Debugger, press Debug, then Extend Access Token. This one lasts about 60 days.
+   - Optional, for a token with no expiry date: put the extended token in the Explorer, run `me/accounts?fields=name,access_token`, and use the Page's `access_token` instead.
+   Tokens from Instagram Login and Unified Login also work. If the check says no account was found, save the Instagram account ID as the secret `IG_USER_ID`.
 5. **Store it as a secret:** repo Settings > Secrets and variables > Actions > New secret, name `IG_TOKEN`. Never put the token in a file or a chat.
-6. **Keep the token alive:** create a fine-grained GitHub token for this repo with Secrets: read and write, and save it as the secret `GH_PAT`. Without it, replace `IG_TOKEN` by hand before its 60 days run out.
+6. **Keep the token alive:** replace `IG_TOKEN` by hand before its 60 days run out, or use the Page token above. (The refresh workflow only renews Instagram Login tokens, and needs a GitHub token saved as `GH_PAT`.)
 7. **Test:** Actions > Post next reel > Run workflow. Leave "Check only" ticked first. Untick it to publish one reel for real.
 
 ## Everyday use
