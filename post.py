@@ -57,6 +57,18 @@ def account():
     if not found: sys.exit("No Instagram account found for this token. Link the Instagram account to the Facebook Page, then make the token again.")
     return {"user_id": found["id"], "username": found["username"]}
 
+def describe_token():
+    """Say how long a Facebook token lasts and which needed permissions it lacks. Never prints the token."""
+    if not VIA_FACEBOOK: return
+    d = quiet("GET", "debug_token", input_token=TOKEN).get("data", {})
+    if not d: return print("Could not read the token's details.")
+    end = d.get("expires_at", 0)
+    print("Token type:", d.get("type"), "| expires:", f"in {(end - time.time()) / 86400:.1f} days" if end else "no expiry date")
+    data_end = d.get("data_access_expires_at", 0)
+    if data_end: print(f"Data access ends in {(data_end - time.time()) / 86400:.0f} days")
+    need = {"instagram_basic", "instagram_content_publish", "instagram_manage_comments", "pages_show_list", "pages_read_engagement"}
+    print("Missing permissions:", ", ".join(sorted(need - set(d.get("scopes", [])))) or "none")
+
 def first_comment(media_id, text):
     """The reel is already live and logged here, so a refused comment must never fail the run."""
     if not text: return
@@ -79,7 +91,15 @@ def main():
     print(f"{len(done)} posted, {len(todo)} waiting")
     if "--check" in sys.argv:
         for i in todo: print(" next:" if i is todo[0] else "      ", i["id"])
-        if TOKEN: print(f"The token works and posts to @{account()['username']}")
+        if TOKEN:
+            describe_token()
+            print(f"The token works and posts to @{account()['username']}")
+            url = f"{BASE}/{urllib.parse.quote(todo[0]['file'])}" if BASE and todo else ""
+            if url:
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=60) as r:
+                        print("Next video link:", r.status, r.headers.get("Content-Type"), r.headers.get("Content-Length"), "bytes")
+                except urllib.error.URLError as e: print(f"::error::Instagram cannot reach {url}: {e}")
         else: print("IG_TOKEN is not set yet.")
         sys.exit("\n".join(f"{k}: {', '.join(v)}" for k, v in bad.items()) or 0)
     if not todo: return print("Queue is empty. Add reels to queue.json.")
