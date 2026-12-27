@@ -1,0 +1,30 @@
+name: Post next reel
+on:
+  schedule:
+    - cron: "47 13 * * *"   # 7:17 PM India time, once a day
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Check only, do not publish
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: post-reel
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 post.py ${{ (github.event_name == 'workflow_dispatch' && inputs.check_only) && '--check' || '' }}
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          MEDIA_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      - name: Save what was posted
+        run: |
+          git diff --quiet posted.json && exit 0
+          git config user.name "reel-bot"
+          git config user.email "reel-bot@users.noreply.github.com"
+          git commit -am "Posted a reel"
+          git pull --rebase && git push
