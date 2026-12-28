@@ -27,3 +27,14 @@ Posts the next reel in `queue.json` to Instagram each time you run the workflow,
 - **Cut a new video:** `python tools/make_reels.py song.mp4 cuts.json`
 
 Keep `"ai_label": true` on songs with AI-generated vocals. Captions with more than 5 hashtags are refused before they reach Instagram.
+
+## YouTube Shorts
+
+Run Actions > Post next Short. It posts the next Short in `shorts.json` and logs it in `posted_shorts.json`. It only runs by hand.
+
+1. **Google Cloud Console:** create a project and enable YouTube Data API v3.
+2. **OAuth consent screen:** External, then publish it to "In production". In Testing, the login expires after 7 days.
+3. **OAuth client:** type Web application, redirect URI `https://developers.google.com/oauthplayground`.
+4. **OAuth Playground:** in the gear menu use your own credentials, authorise `https://www.googleapis.com/auth/youtube.force-ssl` with the channel's Google account, then exchange the code for tokens.
+5. **GitHub secrets:** `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`. Never put them in a file or a chat.
+6. **By hand in YouTube:** pin the first comment and set the Related video to the full song.
