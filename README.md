@@ -1,6 +1,6 @@
 # Reel auto-poster
 
-Posts the next reel in `queue.json` to Instagram every day at about 7:17 PM India time, with its caption, cover frame, AI label and first comment. GitHub runs it for free, so your laptop can stay off.
+Posts the next reel in `queue.json` to Instagram each time you run the workflow, with its caption, cover frame, AI label and first comment. GitHub runs it for free, so your laptop can stay off.
 
 ## Set up once
 
@@ -24,7 +24,6 @@ Posts the next reel in `queue.json` to Instagram every day at about 7:17 PM Indi
 - **Pin the first comment:** Instagram's API cannot pin, so hold the comment in the app and tap Pin.
 - **Hold one back:** add `"paused": true` to its entry.
 - **Stop everything:** Actions > Post next reel > Disable workflow.
-- **Change the time:** edit `cron` in `.github/workflows/post.yml`. It is in UTC, so subtract 5:30 from India time. GitHub can start late when it is busy.
 - **Cut a new video:** `python tools/make_reels.py song.mp4 cuts.json`
 
 Keep `"ai_label": true` on songs with AI-generated vocals. Captions with more than 5 hashtags are refused before they reach Instagram.

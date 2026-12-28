@@ -1,7 +1,5 @@
 name: Post next reel
 on:
-  schedule:
-    - cron: "47 13 * * *"   # 7:17 PM India time, once a day
   workflow_dispatch:
     inputs:
       check_only:
