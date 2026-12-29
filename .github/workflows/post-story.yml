@@ -9,7 +9,7 @@ on:
       story:
         description: Which song (leave on "next" to take turns)
         type: choice
-        options: [next, yaad, bechaara, pyaar, dilbara]
+        options: [next, yaad, bechaara, pyaar, dilbara, taaron-ke-paar]
         default: next
       count:
         description: How many stories to publish (1 to 5)

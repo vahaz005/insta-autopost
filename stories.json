@@ -22,5 +22,11 @@
   "file": "stories/dilbara.mp4",
   "song": "https://youtu.be/JuxpCo1Ugpg",
   "ai_label": true
+ },
+ {
+  "id": "taaron-ke-paar",
+  "file": "stories/taaron-ke-paar.mp4",
+  "song": "https://youtu.be/ZBidEGpriOg",
+  "ai_label": true
  }
 ]
