@@ -1,0 +1,41 @@
+name: Post next story
+on:
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Check only, do not publish
+        type: boolean
+        default: true
+      story:
+        description: Which song (leave on "next" to take turns)
+        type: choice
+        options: [next, yaad, bechaara, pyaar, dilbara]
+        default: next
+      count:
+        description: How many stories to publish (1 to 5)
+        default: "1"
+permissions:
+  contents: write
+concurrency: post-story
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 post_story.py ${{ inputs.check_only && '--check' || '' }}
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          MEDIA_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          STORY: ${{ inputs.story != 'next' && inputs.story || '' }}
+          COUNT: ${{ inputs.count }}
+          POLL_SECONDS: "10"
+      - name: Save what was posted
+        if: always()
+        run: |
+          git diff --quiet posted_stories.json && exit 0
+          git config user.name "reel-bot"
+          git config user.email "reel-bot@users.noreply.github.com"
+          git commit -m "Posted a story" posted_stories.json
+          git pull --rebase && git push

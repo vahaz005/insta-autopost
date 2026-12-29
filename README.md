@@ -38,3 +38,12 @@ Run Actions > Post next Short. It posts the next Short in `shorts.json` and logs
 4. **OAuth Playground:** in the gear menu use your own credentials, authorise `https://www.googleapis.com/auth/youtube.force-ssl` with the channel's Google account, then exchange the code for tokens.
 5. **GitHub secrets:** `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`. Never put them in a file or a chat.
 6. **By hand in YouTube:** pin the first comment and set the Related video to the full song.
+
+## Instagram stories
+
+Run Actions > Post next story. The videos are in `stories/`, listed in `stories.json`, and logged in `posted_stories.json`. It only runs by hand.
+
+- **Turns:** it takes the song that has waited longest, or the one you choose. The same story waits 24 hours before it can go up again.
+- **Check only** sends the video to Instagram for processing but publishes nothing.
+- **Link:** Instagram's API cannot add a link sticker, so the stories say "Link in bio".
+- **New song:** add the video and a `stories.json` entry, and add its id to the options in `.github/workflows/post-story.yml`.
