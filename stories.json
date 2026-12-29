@@ -28,5 +28,11 @@
   "file": "stories/taaron-ke-paar.mp4",
   "song": "https://youtu.be/ZBidEGpriOg",
   "ai_label": true
+ },
+ {
+  "id": "letting-go",
+  "file": "stories/letting-go.mp4",
+  "song": "https://youtu.be/PdXZl10CDj4",
+  "ai_label": true
  }
 ]
